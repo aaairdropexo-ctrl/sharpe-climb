@@ -98,22 +98,6 @@ function impliedReturns(book, { beta, market, idio, shared }) {
   return mu;
 }
 
-// Disagreement on an asset can be hidden by the common market bet.
-// Compare the residuals after removing the market in the diagonal risk
-// metric. Where they differ in sign retain a quarter of the new signal.
-function combineViews({ mu, beta, idio }, implied) {
-  const weighted = beta.map((b, i) => b / max(1e-12, idio[i]));
-  const norm = max(1e-12, exposure(beta, weighted));
-  const market = exposure(mu, weighted) / norm;
-  const prior = exposure(implied, weighted) / norm;
-  return mu.map((value, i) => {
-    const signal = value - market * beta[i];
-    const anchor = implied[i] - prior * beta[i];
-    const discount = signal * anchor < 0 ? 0.75 * signal : 0;
-    return value - discount + REFERENCE * implied[i];
-  });
-}
-
 // A large reference book can amplify its own forecast. Compare gross to a
 // volatility-adjusted benchmark, with a smaller vote for the breadth of the
 // bets (L1/L2 equals two for four equal legs). Ease the penalty when the
